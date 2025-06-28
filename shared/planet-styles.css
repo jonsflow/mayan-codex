@@ -1,0 +1,384 @@
+/**
+ * Shared CSS styles for Maya Planet Calculators
+ * Uses CSS variables for easy planet-specific theming
+ */
+
+:root {
+    /* Default planet colors (can be overridden) */
+    --planet-primary: #FFA500;
+    --planet-secondary: #FF8C00;
+    --planet-accent: #FFD700;
+    
+    /* Base theme colors */
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-accent: #0f3460;
+    --text-primary: #e0e6ed;
+    --text-secondary: #87ceeb;
+    --codex-highlight: #8B4513;
+    
+    /* Maya calendar colors */
+    --maya-gold: #FFD700;
+    --maya-orange: #FFA500;
+    --codex-brown: #8B4513;
+}
+
+/* Planet-specific color themes */
+.mercury-theme {
+    --planet-primary: #FFA500;
+    --planet-secondary: #FF8C00;
+    --planet-accent: #FFD700;
+}
+
+.venus-theme {
+    --planet-primary: #FF69B4;
+    --planet-secondary: #FF1493;
+    --planet-accent: #FFB6C1;
+}
+
+.mars-theme {
+    --planet-primary: #CD5C5C;
+    --planet-secondary: #DC143C;
+    --planet-accent: #F08080;
+}
+
+.jupiter-theme {
+    --planet-primary: #DAA520;
+    --planet-secondary: #B8860B;
+    --planet-accent: #FFD700;
+}
+
+.saturn-theme {
+    --planet-primary: #F4A460;
+    --planet-secondary: #D2691E;
+    --planet-accent: #DEB887;
+}
+
+/* Base layout */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-accent) 100%);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Header styling */
+.planet-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.planet-header h1 {
+    color: var(--planet-primary);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.planet-header p {
+    color: var(--text-secondary);
+    font-size: 1.1em;
+}
+
+/* Codex reference box */
+.codex-reference {
+    background: rgba(139, 69, 19, 0.2);
+    border: 2px solid var(--codex-highlight);
+    border-radius: 10px;
+    padding: 15px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.codex-reference h3 {
+    color: var(--planet-accent);
+    margin-top: 0;
+}
+
+/* Calculator controls */
+.calculator-controls {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.control-group {
+    margin: 15px 0;
+}
+
+label {
+    display: block;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input[type="date"] {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 5px;
+    padding: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    width: 200px;
+}
+
+/* Status display layout */
+.planet-status-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.planet-status-box {
+    background: rgba(255, 165, 0, 0.1);
+    border: 2px solid var(--planet-primary);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.planet-status-box h3 {
+    color: var(--planet-primary);
+    margin-top: 0;
+    border-bottom: 2px solid var(--planet-secondary);
+    padding-bottom: 10px;
+}
+
+.status-highlight {
+    background: rgba(255, 165, 0, 0.2);
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+    border-left: 4px solid var(--planet-primary);
+}
+
+/* Maya 819-day count context */
+.maya-819-context {
+    background: rgba(255, 215, 0, 0.1);
+    border: 2px solid var(--planet-accent);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.maya-819-context h3 {
+    color: var(--planet-accent);
+    margin-top: 0;
+}
+
+/* Progress bars */
+.cycle-progress {
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 3px;
+    margin: 10px 0;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--planet-primary), var(--planet-secondary));
+    height: 20px;
+    border-radius: 7px;
+    transition: width 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* Table styling */
+.planet-table-container {
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.planet-phase-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+}
+
+.planet-phase-table th, 
+.planet-phase-table td {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.planet-phase-table th {
+    background: rgba(255, 165, 0, 0.3);
+    color: var(--planet-accent);
+    font-weight: bold;
+}
+
+.planet-phase-table td {
+    background: rgba(0,0,0,0.2);
+}
+
+/* Phase-specific styling */
+.current-day {
+    background: rgba(255, 215, 0, 0.4) !important;
+    color: #000;
+    font-weight: bold;
+}
+
+.phase-superior {
+    background: rgba(255, 140, 0, 0.2) !important;
+}
+
+.phase-eastern {
+    background: rgba(255, 165, 0, 0.2) !important;
+}
+
+.phase-inferior {
+    background: rgba(139, 69, 19, 0.2) !important;
+}
+
+.phase-western {
+    background: rgba(255, 215, 0, 0.2) !important;
+}
+
+/* Venus-specific phase colors */
+.phase-morning {
+    background: rgba(255, 165, 0, 0.2) !important;
+}
+
+.phase-evening {
+    background: rgba(255, 105, 180, 0.2) !important;
+}
+
+.phase-retrograde {
+    background: rgba(205, 92, 92, 0.2) !important;
+}
+
+.phase-direct {
+    background: rgba(240, 128, 128, 0.2) !important;
+}
+
+/* Maya implications text */
+.maya-implications {
+    font-style: italic;
+    color: #ccc;
+    font-size: 12px;
+}
+
+/* Tabbed interface */
+.planet-tabs {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 2px solid rgba(255,255,255,0.2);
+}
+
+.planet-tab {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: var(--text-primary);
+    padding: 12px 20px;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    margin-right: 5px;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.planet-tab:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.planet-tab.active {
+    background: var(--planet-primary);
+    color: white;
+    border-bottom: 2px solid var(--planet-primary);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Combined status styling */
+.combined-status {
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.planet-status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.individual-planet-status {
+    background: rgba(0,0,0,0.2);
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid var(--planet-primary);
+}
+
+.maya-predictions {
+    background: rgba(255, 215, 0, 0.1);
+    border: 2px solid var(--maya-gold);
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.maya-predictions h4 {
+    color: var(--maya-gold);
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .planet-status-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .planet-phase-table th, 
+    .planet-phase-table td {
+        padding: 8px;
+        font-size: 0.9em;
+    }
+    
+    .planet-header h1 {
+        font-size: 2em;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .planet-phase-table th, 
+    .planet-phase-table td {
+        padding: 6px;
+        font-size: 0.8em;
+    }
+}

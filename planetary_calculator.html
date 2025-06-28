@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maya Planetary Calculator - Dresden Codex Astronomical System</title>
+    <link rel="stylesheet" href="shared/planet-styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="planet-header">
+            <h1>🌟 Maya Planetary Calculator</h1>
+            <p>Based on astronomical observations from the Dresden Codex</p>
+        </div>
+        
+        <div class="codex-reference">
+            <h3>📜 Dresden Codex Astronomical System</h3>
+            <p><strong>819-Day Count:</strong> Master calendar system correlating all planetary cycles</p>
+            <p><strong>Current Implementation:</strong> Mercury (117 days) and Venus (584 days) cycles</p>
+            <p><strong>Future Extensions:</strong> Mars, Jupiter, and Saturn cycles</p>
+        </div>
+
+        <div class="calculator-controls">
+            <div class="control-group">
+                <label for="startDate">Select Date:</label>
+                <input type="date" id="startDate" onchange="updateCalculation()">
+            </div>
+        </div>
+
+        <div class="planet-status-container">
+            <div class="planet-status-box" id="planetStatus">
+                <!-- Planet status will be populated here -->
+            </div>
+            
+            <div class="maya-819-context" id="maya819Context">
+                <!-- 819-day count context will be populated here -->
+            </div>
+        </div>
+
+        <div class="maya-predictions" id="mayaPredictions">
+            <!-- Combined Maya predictions will be populated here -->
+        </div>
+
+        <div class="planet-table-container">
+            <h2>Planetary Cycle Details</h2>
+            <div class="planet-tabs" id="planetTabs">
+                <!-- Tabs will be populated by JavaScript -->
+            </div>
+            <div id="tabContents">
+                <!-- Tab contents will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="shared/maya-calendar-utils.js"></script>
+    <script src="shared/planet-calculator.js"></script>
+    <script>
+        // Planet configurations - currently only Mercury implemented
+        const PLANET_CONFIGS = {
+            mercury: {
+                name: "Mercury",
+                symbol: "☿",
+                synodicPeriod: 117,
+                mayaCycleStart: new Date('2025-03-23'),
+                cyclesPer819: 7,
+                tableBodyId: 'planetTableBody',
+                codexInfo: {
+                    pages: "30c-33c",
+                    description: "Mercury-Venus almanac spanning 2,340 days"
+                },
+                theme: {
+                    primary: "#FFA500",
+                    secondary: "#FF8C00", 
+                    accent: "#FFD700"
+                },
+                phases: [
+                    {
+                        name: "Superior Conjunction",
+                        startDay: 0,
+                        description: "Mercury behind Sun - invisible",
+                        mayaSignificance: "Hidden messenger - time for internal communication, planning",
+                        cssClass: "phase-superior"
+                    },
+                    {
+                        name: "Eastern Elongation",
+                        startDay: 29,
+                        description: "Mercury visible in evening sky",
+                        mayaSignificance: "Evening messenger - diplomatic missions, trade negotiations",
+                        cssClass: "phase-eastern"
+                    },
+                    {
+                        name: "Inferior Conjunction", 
+                        startDay: 59,
+                        description: "Mercury between Earth and Sun - invisible",
+                        mayaSignificance: "Messenger transforms - renewal of communication, fresh perspectives",
+                        cssClass: "phase-inferior"
+                    },
+                    {
+                        name: "Western Elongation",
+                        startDay: 88,
+                        description: "Mercury visible in morning sky",
+                        mayaSignificance: "Morning messenger - announcements, royal proclamations, new ventures",
+                        cssClass: "phase-western"
+                    }
+                ]
+            },
+            venus: {
+                name: "Venus",
+                symbol: "♀",
+                synodicPeriod: 584,
+                mayaCycleStart: new Date('2025-03-23'),
+                cyclesPer819: 1.4, // ~584/819 = 1.4 cycles per 819 days
+                tableBodyId: 'planetTableBody',
+                codexInfo: {
+                    pages: "24a-29a, 46-50",
+                    description: "Venus tables with warfare and ceremonial timing"
+                },
+                theme: {
+                    primary: "#FF69B4",
+                    secondary: "#FF1493", 
+                    accent: "#FFB6C1"
+                },
+                phases: [
+                    {
+                        name: "Inferior Conjunction",
+                        startDay: 0,
+                        description: "Venus invisible - between Earth and Sun",
+                        mayaSignificance: "Venus 'dies' - Avoid warfare, purification rituals, prepare for rebirth",
+                        cssClass: "phase-inferior"
+                    },
+                    {
+                        name: "Morning Star",
+                        startDay: 8,
+                        description: "Venus visible before sunrise - time for action",
+                        mayaSignificance: "WAR STAR - Launch military campaigns, aggressive expansion, royal conquests",
+                        cssClass: "phase-morning"
+                    },
+                    {
+                        name: "Superior Conjunction",
+                        startDay: 271,
+                        description: "Venus invisible - behind the Sun",
+                        mayaSignificance: "Hidden power - Internal planning, strategic preparation, court intrigue",
+                        cssClass: "phase-superior"
+                    },
+                    {
+                        name: "Evening Star",
+                        startDay: 321,
+                        description: "Venus visible after sunset - time for diplomacy",
+                        mayaSignificance: "Beauty & Diplomacy - Trade negotiations, royal marriages, ceremonial feasts",
+                        cssClass: "phase-evening"
+                    }
+                ]
+            }
+            // Future planet configurations will be added here:
+            // mars: { ... },
+            // jupiter: { ... },
+            // saturn: { ... }
+        };
+
+        // All active calculators
+        let planetCalculators = {};
+        let activeTab = 'mercury';
+
+        // Initialize all planet calculators
+        function initializePlanetCalculators() {
+            Object.keys(PLANET_CONFIGS).forEach(planetKey => {
+                planetCalculators[planetKey] = new PlanetCalculator(PLANET_CONFIGS[planetKey]);
+            });
+        }
+
+        // Create modular tabbed interface
+        function createTabbedInterface() {
+            const tabsContainer = document.getElementById('planetTabs');
+            const contentsContainer = document.getElementById('tabContents');
+            
+            tabsContainer.innerHTML = '';
+            contentsContainer.innerHTML = '';
+            
+            Object.keys(PLANET_CONFIGS).forEach((planetKey, index) => {
+                const config = PLANET_CONFIGS[planetKey];
+                
+                // Create tab
+                const tab = document.createElement('button');
+                tab.className = `planet-tab ${index === 0 ? 'active' : ''}`;
+                tab.textContent = `${config.symbol} ${config.name}`;
+                tab.onclick = () => switchTab(planetKey);
+                tabsContainer.appendChild(tab);
+                
+                // Create tab content
+                const content = document.createElement('div');
+                content.id = `tab-${planetKey}`;
+                content.className = `tab-content ${index === 0 ? 'active' : ''}`;
+                content.innerHTML = `
+                    <table class="planet-phase-table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Date</th>
+                                <th>Phase</th>
+                                <th>Description</th>
+                                <th>Maya Astronomical Significance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="${planetKey}TableBody">
+                        </tbody>
+                    </table>
+                `;
+                contentsContainer.appendChild(content);
+            });
+        }
+
+        // Switch between planet tabs
+        function switchTab(planetKey) {
+            // Update active tab
+            document.querySelectorAll('.planet-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${planetKey}`).classList.add('active');
+            
+            // Apply planet theme
+            const config = PLANET_CONFIGS[planetKey];
+            applyPlanetTheme(config);
+            
+            activeTab = planetKey;
+            
+            // Update status displays for the new active planet
+            updateCalculation();
+        }
+
+        // Apply planet theme colors
+        function applyPlanetTheme(config) {
+            const root = document.documentElement;
+            root.style.setProperty('--planet-primary', config.theme.primary);
+            root.style.setProperty('--planet-secondary', config.theme.secondary);
+            root.style.setProperty('--planet-accent', config.theme.accent);
+        }
+
+        // Generate combined Maya predictions based on planetary positions
+        function generateMayaPredictions(planetPositions) {
+            const predictions = [];
+            
+            // Get current phases for easier reference
+            const phases = {};
+            Object.keys(planetPositions).forEach(planet => {
+                phases[planet] = planetPositions[planet].currentPhase.name;
+            });
+            
+            // Mercury + Venus combinations (extensible for future planets)
+            if (phases.mercury && phases.venus) {
+                const mercuryPhase = phases.mercury;
+                const venusPhase = phases.venus;
+                
+                // War and Action combinations
+                if (mercuryPhase === "Morning Messenger" && venusPhase === "Morning Star") {
+                    predictions.push("🌅 DOUBLE MORNING POWER - Ideal for major announcements and war campaigns. Mercury delivers messages while Venus provides military strength.");
+                }
+                else if (mercuryPhase === "Evening Messenger" && venusPhase === "Evening Star") {
+                    predictions.push("🌅 DOUBLE EVENING HARMONY - Perfect for diplomatic missions and trade negotiations. Both planets favor communication and beauty.");
+                }
+                
+                // Hidden/Planning combinations
+                else if (mercuryPhase === "Hidden messenger" && venusPhase === "Hidden power") {
+                    predictions.push("🌑 DUAL INVISIBILITY - Deep planning phase. Avoid public actions, focus on internal strategy and spiritual preparation.");
+                }
+                
+                // Mixed phase interpretations
+                else if (mercuryPhase.includes("Messenger") && venusPhase === "Morning Star") {
+                    predictions.push("⚔️ COMMUNICATION & WAR - Messages support military action. Excellent for war declarations and strategic announcements.");
+                }
+                else if (mercuryPhase.includes("Messenger") && venusPhase === "Evening Star") {
+                    predictions.push("🕊️ DIPLOMACY & TRADE - Communication supports peaceful endeavors. Favorable for negotiations and ceremonial events.");
+                }
+                
+                // General combination fallback
+                else {
+                    const mercuryAction = planetPositions.mercury.currentPhase.mayaSignificance;
+                    const venusAction = planetPositions.venus.currentPhase.mayaSignificance;
+                    predictions.push(`🌟 PLANETARY GUIDANCE - ${mercuryAction.split(' - ')[0]} while ${venusAction.split(' - ')[0].toLowerCase()}.`);
+                }
+            }
+            
+            return predictions;
+        }
+
+        // Generate combined Maya predictions only
+        function generateCombinedPredictions(currentDate) {
+            const planetPositions = {};
+            
+            // Calculate positions for all planets
+            Object.keys(PLANET_CONFIGS).forEach(planetKey => {
+                const calculator = planetCalculators[planetKey];
+                const position = calculator.calculatePosition(currentDate);
+                planetPositions[planetKey] = position;
+            });
+            
+            // Generate Maya predictions
+            const predictions = generateMayaPredictions(planetPositions);
+            
+            return `
+                <h4>📜 Maya Astronomical Predictions</h4>
+                ${predictions.map(pred => `<p><strong>${pred}</strong></p>`).join('')}
+                <p style="font-size: 12px; color: #ccc; margin-top: 10px;">
+                    Based on Dresden Codex planetary correlation methods and 819-day count calculations.
+                </p>
+            `;
+        }
+
+        // Set today's date as default and initialize system
+        function initializeCalculator() {
+            const today = new Date();
+            const dateInput = document.getElementById('startDate');
+            dateInput.value = today.toISOString().split('T')[0];
+            
+            // Initialize all components
+            initializePlanetCalculators();
+            createTabbedInterface();
+            applyPlanetTheme(PLANET_CONFIGS.mercury); // Default theme
+            updateCalculation();
+        }
+
+        // Main update function
+        function updateCalculation() {
+            const startDate = new Date(document.getElementById('startDate').value);
+            
+            // Update active planet status displays (with progress bars)
+            const activeConfig = PLANET_CONFIGS[activeTab];
+            const activeCalculator = planetCalculators[activeTab];
+            const position = activeCalculator.calculatePosition(startDate);
+            
+            document.getElementById('planetStatus').innerHTML = 
+                activeCalculator.generateStatusDisplay(position, startDate);
+            
+            document.getElementById('maya819Context').innerHTML = 
+                activeCalculator.generate819Context(position);
+            
+            // Update combined Maya predictions
+            document.getElementById('mayaPredictions').innerHTML = generateCombinedPredictions(startDate);
+            
+            // Update all planet tables
+            Object.keys(PLANET_CONFIGS).forEach(planetKey => {
+                const calculator = planetCalculators[planetKey];
+                const position = calculator.calculatePosition(startDate);
+                const config = PLANET_CONFIGS[planetKey];
+                config.tableBodyId = `${planetKey}TableBody`;
+                calculator.generateTransitionTable(startDate, position);
+            });
+        }
+
+        // Initialize when page loads
+        window.onload = initializeCalculator;
+    </script>
+</body>
+</html>

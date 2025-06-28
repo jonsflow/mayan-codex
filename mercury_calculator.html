@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercury Cycle Calculator - Maya Astronomical System</title>
+    <style>
+        :root {
+            --planet-primary: #FFA500;
+            --planet-secondary: #FF8C00;
+            --planet-accent: #FFD700;
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-accent: #0f3460;
+            --text-primary: #e0e6ed;
+            --text-secondary: #87ceeb;
+            --codex-highlight: #8B4513;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-accent) 100%);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .planet-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .planet-header h1 {
+            color: var(--planet-primary);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .codex-reference {
+            background: rgba(139, 69, 19, 0.2);
+            border: 2px solid var(--codex-highlight);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .codex-reference h3 {
+            color: var(--planet-accent);
+            margin-top: 0;
+        }
+        
+        .calculator-controls {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .control-group {
+            margin: 15px 0;
+        }
+        
+        label {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input[type="date"] {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 5px;
+            padding: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            width: 200px;
+        }
+        
+        .planet-status-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .planet-status-box {
+            background: rgba(255, 165, 0, 0.1);
+            border: 2px solid var(--planet-primary);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .planet-status-box h3 {
+            color: var(--planet-primary);
+            margin-top: 0;
+            border-bottom: 2px solid var(--planet-secondary);
+            padding-bottom: 10px;
+        }
+        
+        .status-highlight {
+            background: rgba(255, 165, 0, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid var(--planet-primary);
+        }
+        
+        .maya-819-context {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--planet-accent);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .maya-819-context h3 {
+            color: var(--planet-accent);
+            margin-top: 0;
+        }
+        
+        .cycle-progress {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 3px;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--planet-primary), var(--planet-secondary));
+            height: 20px;
+            border-radius: 7px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .planet-table-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .planet-phase-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        .planet-phase-table th, .planet-phase-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .planet-phase-table th {
+            background: rgba(255, 165, 0, 0.3);
+            color: var(--planet-accent);
+            font-weight: bold;
+        }
+        
+        .planet-phase-table td {
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .current-day {
+            background: rgba(255, 215, 0, 0.4) !important;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .phase-superior {
+            background: rgba(255, 140, 0, 0.2) !important;
+        }
+        
+        .phase-eastern {
+            background: rgba(255, 165, 0, 0.2) !important;
+        }
+        
+        .phase-inferior {
+            background: rgba(139, 69, 19, 0.2) !important;
+        }
+        
+        .phase-western {
+            background: rgba(255, 215, 0, 0.2) !important;
+        }
+        
+        .maya-implications {
+            font-style: italic;
+            color: #ccc;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .planet-status-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .planet-phase-table th, .planet-phase-table td {
+                padding: 8px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="planet-header">
+            <h1>☿ Mercury Cycle Calculator</h1>
+            <p>Based on Maya astronomical observations and the Dresden Codex</p>
+        </div>
+        
+        <div class="codex-reference">
+            <h3>📜 Dresden Codex Reference</h3>
+            <p><strong>Pages 30c-33c:</strong> Mercury-Venus almanac spanning 2,340 days</p>
+            <p><strong>Calculation:</strong> 20 Mercury cycles × 117 days = 2,340 days</p>
+            <p><strong>819-Day Count:</strong> Mercury completes exactly 7 cycles per 819-day period</p>
+        </div>
+
+        <div class="calculator-controls">
+            <div class="control-group">
+                <label for="startDate">Select Date:</label>
+                <input type="date" id="startDate" onchange="updateCalculation()">
+            </div>
+        </div>
+
+        <div class="planet-status-container">
+            <div class="planet-status-box" id="mercuryStatus">
+                <!-- Mercury status will be populated here -->
+            </div>
+            
+            <div class="maya-819-context" id="maya819Context">
+                <!-- 819-day count context will be populated here -->
+            </div>
+        </div>
+
+        <div class="planet-table-container">
+            <h2>Current Mercury Cycle (117 Days)</h2>
+            <table class="planet-phase-table" id="mercuryTable">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Date</th>
+                        <th>Mercury Phase</th>
+                        <th>Description</th>
+                        <th>Maya Astronomical Significance</th>
+                    </tr>
+                </thead>
+                <tbody id="mercuryTableBody">
+                    <!-- Table will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Modular Planet Calculator Class - Reusable for other planets
+        class PlanetCalculator {
+            constructor(config) {
+                this.config = config;
+                this.name = config.name;
+                this.synodicPeriod = config.synodicPeriod;
+                this.phases = config.phases;
+                this.mayaCycleStart = config.mayaCycleStart;
+                this.codexInfo = config.codexInfo;
+                this.cyclesPer819 = config.cyclesPer819;
+            }
+
+            calculatePosition(date) {
+                const currentDate = new Date(date);
+                const daysSinceStart = Math.floor((currentDate - this.mayaCycleStart) / (1000 * 60 * 60 * 24));
+                
+                // Position within current synodic cycle
+                const dayInCycle = daysSinceStart % this.synodicPeriod;
+                
+                // Position within 819-day count
+                const dayIn819Cycle = daysSinceStart % 819;
+                const complete819Cycles = Math.floor(daysSinceStart / 819);
+                
+                // Current phase determination
+                const currentPhase = this.getCurrentPhase(dayInCycle);
+                
+                return {
+                    dayInCycle: dayInCycle,
+                    dayIn819Cycle: dayIn819Cycle,
+                    complete819Cycles: complete819Cycles,
+                    daysSinceStart: daysSinceStart,
+                    currentPhase: currentPhase,
+                    daysSincePhaseStart: dayInCycle - currentPhase.startDay
+                };
+            }
+
+            getCurrentPhase(dayInCycle) {
+                for (let i = this.phases.length - 1; i >= 0; i--) {
+                    if (dayInCycle >= this.phases[i].startDay) {
+                        return this.phases[i];
+                    }
+                }
+                return this.phases[0];
+            }
+
+            generateStatusDisplay(position, currentDate) {
+                const nextPhaseIndex = (this.phases.findIndex(p => p === position.currentPhase) + 1) % this.phases.length;
+                const nextPhase = this.phases[nextPhaseIndex];
+                
+                let daysUntilNext;
+                if (nextPhaseIndex === 0) {
+                    // Next cycle
+                    daysUntilNext = this.synodicPeriod - position.dayInCycle;
+                } else {
+                    daysUntilNext = nextPhase.startDay - position.dayInCycle;
+                }
+                
+                const nextPhaseDate = new Date(currentDate);
+                nextPhaseDate.setDate(nextPhaseDate.getDate() + daysUntilNext);
+                
+                return `
+                    <h3>${this.name} Status</h3>
+                    <div class="status-highlight">
+                        <p><strong>Day ${position.dayInCycle} of ${this.synodicPeriod}-day cycle</strong></p>
+                        <p><strong>Current Phase:</strong> ${position.currentPhase.name}</p>
+                        <p><strong>Description:</strong> ${position.currentPhase.description}</p>
+                        <p><strong>Maya Significance:</strong> ${position.currentPhase.mayaSignificance}</p>
+                        <p><strong>Next Transition:</strong> ${nextPhase.name} in ${daysUntilNext} days (${nextPhaseDate.toLocaleDateString()})</p>
+                    </div>
+                    <div class="cycle-progress">
+                        <div class="progress-bar" style="width: ${(position.dayInCycle / this.synodicPeriod) * 100}%">
+                            ${Math.round((position.dayInCycle / this.synodicPeriod) * 100)}%
+                        </div>
+                    </div>
+                `;
+            }
+
+            generate819Context(position) {
+                const cyclesCompleted = Math.floor(position.dayIn819Cycle / (819 / this.cyclesPer819));
+                const progressIn819 = (position.dayIn819Cycle / 819) * 100;
+                
+                return `
+                    <h3>819-Day Count Context</h3>
+                    <p><strong>Day ${position.dayIn819Cycle} of 819</strong> (Period ${position.complete819Cycles + 1})</p>
+                    <p><strong>${this.name} cycles completed:</strong> ${cyclesCompleted} of ${this.cyclesPer819}</p>
+                    <p><strong>Next 819-day reset:</strong> ${819 - position.dayIn819Cycle} days</p>
+                    <div class="cycle-progress">
+                        <div class="progress-bar" style="width: ${progressIn819}%">
+                            819-Day Progress: ${Math.round(progressIn819)}%
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: #ccc;">
+                        <strong>Dresden Codex Insight:</strong> ${this.name} completes ${this.cyclesPer819} full cycles every 819 days, 
+                        allowing Maya astronomers to predict planetary positions within their master calendar system.
+                    </p>
+                `;
+            }
+
+            generatePhaseTable(startDate) {
+                const tbody = document.getElementById(this.config.tableBodyId);
+                tbody.innerHTML = '';
+                
+                const today = new Date();
+                
+                this.phases.forEach((phase, index) => {
+                    const phaseDate = new Date(this.mayaCycleStart);
+                    phaseDate.setDate(phaseDate.getDate() + phase.startDay);
+                    
+                    const isToday = phaseDate.toDateString() === today.toDateString();
+                    
+                    const row = tbody.insertRow();
+                    row.className = phase.cssClass + (isToday ? ' current-day' : '');
+                    
+                    row.insertCell(0).textContent = phase.startDay;
+                    row.insertCell(1).textContent = phaseDate.toLocaleDateString();
+                    row.insertCell(2).textContent = phase.name;
+                    row.insertCell(3).textContent = phase.description;
+                    
+                    const significanceCell = row.insertCell(4);
+                    significanceCell.innerHTML = `<span class="maya-implications">${phase.mayaSignificance}</span>`;
+                });
+            }
+        }
+
+        // Mercury-specific configuration
+        const MERCURY_CONFIG = {
+            name: "Mercury",
+            synodicPeriod: 117,
+            mayaCycleStart: new Date('2025-03-23'), // Same base as Venus for consistency
+            cyclesPer819: 7,
+            tableBodyId: 'mercuryTableBody',
+            codexInfo: {
+                pages: "30c-33c",
+                description: "Mercury-Venus almanac spanning 2,340 days"
+            },
+            phases: [
+                {
+                    name: "Superior Conjunction",
+                    startDay: 0,
+                    description: "Mercury behind Sun - invisible",
+                    mayaSignificance: "Hidden messenger - time for internal communication, planning",
+                    cssClass: "phase-superior"
+                },
+                {
+                    name: "Eastern Elongation",
+                    startDay: 29,
+                    description: "Mercury visible in evening sky",
+                    mayaSignificance: "Evening messenger - diplomatic missions, trade negotiations",
+                    cssClass: "phase-eastern"
+                },
+                {
+                    name: "Inferior Conjunction", 
+                    startDay: 59,
+                    description: "Mercury between Earth and Sun - invisible",
+                    mayaSignificance: "Messenger transforms - renewal of communication, fresh perspectives",
+                    cssClass: "phase-inferior"
+                },
+                {
+                    name: "Western Elongation",
+                    startDay: 88,
+                    description: "Mercury visible in morning sky",
+                    mayaSignificance: "Morning messenger - announcements, royal proclamations, new ventures",
+                    cssClass: "phase-western"
+                }
+            ]
+        };
+
+        // Initialize Mercury calculator
+        const mercuryCalculator = new PlanetCalculator(MERCURY_CONFIG);
+
+        // Set today's date as default
+        function initializeCalculator() {
+            const today = new Date();
+            const dateInput = document.getElementById('startDate');
+            dateInput.value = today.toISOString().split('T')[0];
+            updateCalculation();
+        }
+
+        // Main update function
+        function updateCalculation() {
+            const startDate = new Date(document.getElementById('startDate').value);
+            const position = mercuryCalculator.calculatePosition(startDate);
+            
+            // Update status displays
+            document.getElementById('mercuryStatus').innerHTML = 
+                mercuryCalculator.generateStatusDisplay(position, startDate);
+            
+            document.getElementById('maya819Context').innerHTML = 
+                mercuryCalculator.generate819Context(position);
+            
+            // Update table
+            mercuryCalculator.generatePhaseTable(startDate);
+        }
+
+        // Initialize when page loads
+        window.onload = initializeCalculator;
+    </script>
+</body>
+</html>
