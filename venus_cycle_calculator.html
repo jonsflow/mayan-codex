@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venus Cycle Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e0e6ed;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+        
+        .calculator-controls {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .control-group {
+            margin: 15px 0;
+        }
+        
+        label {
+            display: block;
+            color: #87ceeb;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input[type="date"] {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 5px;
+            padding: 8px;
+            color: #e0e6ed;
+            font-size: 14px;
+        }
+        
+        .current-status {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .venus-table {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        th {
+            background: rgba(70, 130, 180, 0.3);
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        td {
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .current-day {
+            background: rgba(255, 215, 0, 0.3) !important;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .phase-morning {
+            background: rgba(255, 165, 0, 0.2) !important;
+        }
+        
+        .phase-superior {
+            background: rgba(128, 128, 128, 0.2) !important;
+        }
+        
+        .phase-evening {
+            background: rgba(255, 105, 180, 0.2) !important;
+        }
+        
+        .phase-inferior {
+            background: rgba(139, 69, 19, 0.2) !important;
+        }
+        
+        .phase-description {
+            font-size: 12px;
+            color: #ccc;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 Venus Cycle Calculator</h1>
+        
+        <div class="calculator-controls">
+            <div class="control-group">
+                <label for="startDate">Start Date:</label>
+                <input type="date" id="startDate" onchange="updateCalculation()">
+            </div>
+        </div>
+        
+        <div class="current-status" id="currentStatus">
+            <!-- Current Venus status will be displayed here -->
+        </div>
+        
+        <div class="venus-table">
+            <h2>Current Venus Cycle (584 Days)</h2>
+            <table id="venusTable">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Date</th>
+                        <th>Venus Phase</th>
+                        <th>Description</th>
+                        <th>Maya Astrological Implications</th>
+                    </tr>
+                </thead>
+                <tbody id="venusTableBody">
+                    <!-- Table will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Venus cycle constants (in days)
+        const VENUS_CYCLE = {
+            inferiorConjunction: 8,    // Venus invisible (between Earth and Sun)
+            morningStar: 263,          // Venus visible before sunrise
+            superiorConjunction: 50,   // Venus invisible (behind Sun)
+            eveningStar: 263,          // Venus visible after sunset
+            total: 584                 // Complete cycle
+        };
+
+        // Set today's date as default
+        function initializeCalculator() {
+            const today = new Date();
+            const dateInput = document.getElementById('startDate');
+            dateInput.value = today.toISOString().split('T')[0];
+            updateCalculation();
+        }
+
+        // Maya cycle base date (can be adjusted to any starting point)
+        const MAYA_CYCLE_START = new Date('2025-03-23');  // Starting point for calculations
+
+        // Calculate current position in Venus cycle using Maya algorithms
+        function getVenusPosition(date) {
+            const currentDate = new Date(date);
+            
+            // Calculate days since Maya cycle start
+            const daysSinceStart = Math.floor((currentDate - MAYA_CYCLE_START) / (1000 * 60 * 60 * 24));
+            
+            // Find position within current 584-day cycle
+            const dayInCycle = daysSinceStart % VENUS_CYCLE.total;
+            
+            // Determine current phase and days since phase start
+            if (dayInCycle < VENUS_CYCLE.inferiorConjunction) {
+                return {
+                    dayInCycle: dayInCycle,
+                    phase: 'inferior',
+                    daysSincePhaseStart: dayInCycle
+                };
+            } else if (dayInCycle < VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar) {
+                return {
+                    dayInCycle: dayInCycle,
+                    phase: 'morning',
+                    daysSincePhaseStart: dayInCycle - VENUS_CYCLE.inferiorConjunction
+                };
+            } else if (dayInCycle < VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar + VENUS_CYCLE.superiorConjunction) {
+                return {
+                    dayInCycle: dayInCycle,
+                    phase: 'superior',
+                    daysSincePhaseStart: dayInCycle - (VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar)
+                };
+            } else {
+                return {
+                    dayInCycle: dayInCycle,
+                    phase: 'evening',
+                    daysSincePhaseStart: dayInCycle - (VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar + VENUS_CYCLE.superiorConjunction)
+                };
+            }
+        }
+
+        // Determine current Venus phase with Maya implications
+        function getVenusPhase(dayInCycle) {
+            if (dayInCycle < VENUS_CYCLE.inferiorConjunction) {
+                return {
+                    name: 'Inferior Conjunction',
+                    class: 'phase-inferior',
+                    description: 'Venus invisible - between Earth and Sun',
+                    mayaImplications: 'Venus "dies" - Avoid warfare, purification rituals, prepare for rebirth'
+                };
+            } else if (dayInCycle < VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar) {
+                return {
+                    name: 'Morning Star',
+                    class: 'phase-morning',
+                    description: 'Venus visible before sunrise - time for action',
+                    mayaImplications: 'WAR STAR - Launch military campaigns, aggressive expansion, royal conquests'
+                };
+            } else if (dayInCycle < VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar + VENUS_CYCLE.superiorConjunction) {
+                return {
+                    name: 'Superior Conjunction',
+                    class: 'phase-superior',
+                    description: 'Venus invisible - behind the Sun',
+                    mayaImplications: 'Hidden power - Internal planning, strategic preparation, court intrigue'
+                };
+            } else {
+                return {
+                    name: 'Evening Star',
+                    class: 'phase-evening',
+                    description: 'Venus visible after sunset - time for diplomacy',
+                    mayaImplications: 'Beauty & Diplomacy - Trade negotiations, royal marriages, ceremonial feasts'
+                };
+            }
+        }
+
+        // Generate Venus cycle table
+        function generateVenusTable(startDate) {
+            const tbody = document.getElementById('venusTableBody');
+            tbody.innerHTML = '';
+            
+            const today = new Date();
+            
+            // Key transition points in the cycle (using theoretical 584-day structure)
+            const keyDays = [
+                0, // Start of inferior conjunction
+                VENUS_CYCLE.inferiorConjunction, // Start of morning star
+                VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar, // Start of superior conjunction
+                VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar + VENUS_CYCLE.superiorConjunction, // Start of evening star
+                VENUS_CYCLE.total // End of cycle
+            ];
+
+            keyDays.forEach((day, index) => {
+                if (day === VENUS_CYCLE.total) day = 0; // Reset for next cycle
+                
+                // For the table, use the Maya cycle starting date
+                const cycleDate = new Date(MAYA_CYCLE_START);
+                cycleDate.setDate(cycleDate.getDate() + day);
+                
+                const phase = getVenusPhase(day);
+                const isToday = cycleDate.toDateString() === today.toDateString();
+                
+                const row = tbody.insertRow();
+                row.className = phase.class + (isToday ? ' current-day' : '');
+                
+                row.insertCell(0).textContent = day === 0 && index === keyDays.length - 1 ? VENUS_CYCLE.total : day;
+                row.insertCell(1).textContent = cycleDate.toLocaleDateString();
+                row.insertCell(2).textContent = phase.name;
+                
+                const descCell = row.insertCell(3);
+                descCell.innerHTML = `<span class="phase-description">${phase.description}</span>`;
+                
+                const mayaCell = row.insertCell(4);
+                mayaCell.innerHTML = `<span class="phase-description">${phase.mayaImplications}</span>`;
+            });
+        }
+
+        // Update current status display using Maya cycle calculations
+        function updateCurrentStatus(startDate) {
+            const currentDate = new Date(startDate);
+            const position = getVenusPosition(currentDate);
+            const currentPhase = getVenusPhase(position.dayInCycle);
+            
+            // Calculate days until next phase using Maya cycle
+            let daysUntilNext;
+            let nextPhase;
+            let nextPhaseDay;
+            
+            if (position.phase === 'inferior') {
+                nextPhaseDay = VENUS_CYCLE.inferiorConjunction;
+                nextPhase = 'Morning Star';
+            } else if (position.phase === 'morning') {
+                nextPhaseDay = VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar;
+                nextPhase = 'Superior Conjunction';
+            } else if (position.phase === 'superior') {
+                nextPhaseDay = VENUS_CYCLE.inferiorConjunction + VENUS_CYCLE.morningStar + VENUS_CYCLE.superiorConjunction;
+                nextPhase = 'Evening Star';
+            } else {
+                nextPhaseDay = VENUS_CYCLE.total;
+                nextPhase = 'Inferior Conjunction (Next Cycle)';
+            }
+            
+            daysUntilNext = nextPhaseDay - position.dayInCycle;
+            
+            // Calculate the actual date of next transition
+            const nextPhaseDate = new Date(currentDate);
+            nextPhaseDate.setDate(nextPhaseDate.getDate() + daysUntilNext);
+            
+            const statusDiv = document.getElementById('currentStatus');
+            statusDiv.innerHTML = `
+                <h3>Current Venus Status (Maya Cycle Calculations)</h3>
+                <p><strong>Day ${position.dayInCycle} of 584-day cycle</strong> (${position.daysSincePhaseStart} days into current phase)</p>
+                <p><strong>Current Phase:</strong> ${currentPhase.name}</p>
+                <p><strong>Description:</strong> ${currentPhase.description}</p>
+                <p><strong>Maya Guidance:</strong> ${currentPhase.mayaImplications}</p>
+                <p><strong>Next Transition:</strong> ${nextPhase} in ${daysUntilNext} days (${nextPhaseDate.toLocaleDateString()})</p>
+            `;
+        }
+
+        // Main update function
+        function updateCalculation() {
+            const startDate = new Date(document.getElementById('startDate').value);
+            updateCurrentStatus(startDate);
+            generateVenusTable(startDate);
+        }
+
+        // Initialize when page loads
+        window.onload = initializeCalculator;
+    </script>
+</body>
+</html>

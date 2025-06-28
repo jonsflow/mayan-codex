@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astronomical Date Tables: Modern vs Maya Systems</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e0e6ed;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #87ceeb;
+            border-bottom: 2px solid #4a90e2;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        
+        h3 {
+            color: #98fb98;
+            margin-top: 30px;
+        }
+        
+        .table-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        th {
+            background: rgba(70, 130, 180, 0.3);
+            color: #ffd700;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        td {
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .modern-table th {
+            background: rgba(30, 144, 255, 0.3);
+        }
+        
+        .maya-table th {
+            background: rgba(255, 140, 0, 0.3);
+        }
+        
+        .date-col {
+            font-weight: bold;
+            color: #87ceeb;
+        }
+        
+        .planet-col {
+            color: #ffd700;
+        }
+        
+        .maya-date-col {
+            color: #ff6347;
+            font-weight: bold;
+        }
+        
+        .phase-col {
+            color: #98fb98;
+        }
+        
+        .explanation {
+            background: rgba(0,0,0,0.3);
+            border-left: 4px solid #4a90e2;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .maya-explanation {
+            border-left-color: #ff8c00;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 6px 8px;
+                font-size: 0.9em;
+            }
+        }
+        
+        .highlight {
+            background: rgba(255, 215, 0, 0.2) !important;
+            color: #ffd700;
+        }
+        
+        .venus-highlight {
+            background: rgba(255, 105, 180, 0.2) !important;
+        }
+        
+        .eclipse-highlight {
+            background: rgba(255, 69, 0, 0.2) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Astronomical Date Tables: Modern vs Maya Systems</h1>
+        
+        <h2>🌟 Modern Astronomical Ephemeris Table</h2>
+        <div class="explanation">
+            <strong>How it works:</strong> Modern ephemeris tables list planetary positions in degrees of zodiacal longitude for specific dates and times. Astrologers use these to cast horoscopes and track planetary movements.
+        </div>
+        
+        <div class="table-container">
+            <h3>January 2025 Planetary Ephemeris (Sample)</h3>
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Sun ☉</th>
+                        <th>Moon ☽</th>
+                        <th>Mercury ☿</th>
+                        <th>Venus ♀</th>
+                        <th>Mars ♂</th>
+                        <th>Jupiter ♃</th>
+                        <th>Saturn ♄</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="date-col">Jan 1, 2025</td>
+                        <td class="planet-col">11°♑23'</td>
+                        <td>23°♋15'</td>
+                        <td>18°♐42'</td>
+                        <td class="venus-highlight">05°♒11'</td>
+                        <td>15°♋33'</td>
+                        <td>12°♊54'</td>
+                        <td>14°♓28'</td>
+                    </tr>
+                    <tr>
+                        <td class="date-col">Jan 15, 2025</td>
+                        <td class="planet-col">25°♑07'</td>
+                        <td>08°♒42'</td>
+                        <td>02°♑18'</td>
+                        <td class="venus-highlight">19°♒33'</td>
+                        <td>22°♋15'</td>
+                        <td>13°♊12'</td>
+                        <td>14°♓45'</td>
+                    </tr>
+                    <tr>
+                        <td class="date-col">Jan 30, 2025</td>
+                        <td class="planet-col">10°♒15'</td>
+                        <td>18°♉28'</td>
+                        <td>16°♑52'</td>
+                        <td class="venus-highlight">03°♓55'</td>
+                        <td>29°♋08'</td>
+                        <td>13°♊29'</td>
+                        <td>15°♓03'</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="explanation">
+                <strong>Reading the table:</strong> Each planetary position shows degrees (°), minutes ('), and zodiacal sign (♑=Capricorn, ♒=Aquarius, etc.). Venus is highlighted as it moves through its cycle.
+            </div>
+        </div>
+        
+        <h2>🗓️ Maya Dresden Codex Venus Table (Reconstructed)</h2>
+        <div class="explanation maya-explanation">
+            <strong>How it works:</strong> Maya tables track astronomical cycles through multiple calendar systems simultaneously. They predict when celestial events occur and their ritual significance.
+        </div>
+        
+        <div class="table-container">
+            <h3>Venus Cycle Predictions (Dresden Codex Style)</h3>
+            <table class="maya-table">
+                <thead>
+                    <tr>
+                        <th>Long Count</th>
+                        <th>Tzolk'in</th>
+                        <th>Haab</th>
+                        <th>Days in Cycle</th>
+                        <th>Venus Phase</th>
+                        <th>Ritual Significance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="maya-date-col">13.0.11.3.8</td>
+                        <td>1 Lamat</td>
+                        <td>16 Muan</td>
+                        <td class="highlight">0</td>
+                        <td class="phase-col">Inferior Conjunction</td>
+                        <td>Venus "dies" - Danger period</td>
+                    </tr>
+                    <tr>
+                        <td class="maya-date-col">13.0.11.3.16</td>
+                        <td>9 Cib</td>
+                        <td>4 Pax</td>
+                        <td class="highlight">8</td>
+                        <td class="phase-col">Morning Star First</td>
+                        <td>Venus reborn - War star rises</td>
+                    </tr>
+                    <tr>
+                        <td class="maya-date-col">13.0.11.16.19</td>
+                        <td>12 Cauac</td>
+                        <td>7 Pop</td>
+                        <td class="highlight">271</td>
+                        <td class="phase-col">Superior Conjunction</td>
+                        <td>Venus behind Sun - Hidden power</td>
+                    </tr>
+                    <tr>
+                        <td class="maya-date-col">13.0.12.3.9</td>
+                        <td>10 Muluc</td>
+                        <td>17 Uo</td>
+                        <td class="highlight">321</td>
+                        <td class="phase-col">Evening Star First</td>
+                        <td>Venus returns - Evening beauty</td>
+                    </tr>
+                    <tr>
+                        <td class="maya-date-col">13.0.12.16.12</td>
+                        <td>13 Eb</td>
+                        <td>0 Pop</td>
+                        <td class="highlight">584</td>
+                        <td class="phase-col">Next Inferior Conjunction</td>
+                        <td>Cycle completes - Renewal</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="explanation maya-explanation">
+                <strong>Reading the table:</strong> Long Count shows days since creation (3114 BCE). Tzolk'in uses 20 day names × 13 numbers. Haab has 18 months of 20 days + 5 extra days. "Days in Cycle" tracks Venus's 584-day period.
+            </div>
+        </div>
+        
+        <h2>🌙 Maya Eclipse Warning Table (Dresden Codex Style)</h2>
+        <div class="table-container">
+            <h3>Eclipse Season Predictions</h3>
+            <table class="maya-table">
+                <thead>
+                    <tr>
+                        <th>Long Count</th>
+                        <th>Tzolk'in</th>
+                        <th>Interval (days)</th>
+                        <th>Eclipse Type</th>
+                        <th>Warning Period</th>
+                        <th>Ritual Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="maya-date-col">13.0.11.8.15</td>
+                        <td>2 Men</td>
+                        <td class="eclipse-highlight">177</td>
+                        <td>Solar Eclipse</td>
+                        <td>±18 days</td>
+                        <td>Royal ceremonies suspended</td>
+                    </tr>
+                    <tr>
+                        <td class="maya-date-col">13.0.11.13.12</td>
+                        <td>12 Eb</td>
+                        <td class="eclipse-highlight">148</td>
+                        <td>Lunar Eclipse</td>
+                        <td>±18 days</td>
+                        <td>Jaguar threatens Moon</td>
+                    </tr>
+                    <tr>
+                        <td class="maya-date-col">13.0.11.18.9</td>
+                        <td>9 Muluc</td>
+                        <td class="eclipse-highlight">177</td>
+                        <td>Solar Eclipse</td>
+                        <td>±18 days</td>
+                        <td>Sky Serpent devours Sun</td>
+                    </tr>
+                    <tr>
+                        <td class="maya-date-col">13.0.12.3.6</td>
+                        <td>6 Cimi</td>
+                        <td class="eclipse-highlight">148</td>
+                        <td>Lunar Eclipse</td>
+                        <td>±18 days</td>
+                        <td>Death god attacks Moon</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="comparison">
+            <div class="table-container">
+                <h3>🔬 Modern System Characteristics</h3>
+                <ul>
+                    <li><strong>Precision:</strong> Degrees, minutes, seconds</li>
+                    <li><strong>Calendar:</strong> Gregorian calendar only</li>
+                    <li><strong>Purpose:</strong> Personal horoscopes, timing</li>
+                    <li><strong>Planets:</strong> All known celestial bodies</li>
+                    <li><strong>Updates:</strong> Calculated by computer</li>
+                    <li><strong>Usage:</strong> Individual consultations</li>
+                </ul>
+            </div>
+            
+            <div class="table-container">
+                <h3>🏛️ Maya System Characteristics</h3>
+                <ul>
+                    <li><strong>Precision:</strong> Day-level accuracy</li>
+                    <li><strong>Calendar:</strong> Three interlocking systems</li>
+                    <li><strong>Purpose:</strong> State rituals, royal timing</li>
+                    <li><strong>Planets:</strong> Venus, Mars, Jupiter, Saturn, Mercury</li>
+                    <li><strong>Updates:</strong> Centuries of observation</li>
+                    <li><strong>Usage:</strong> Community ceremonies</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="explanation">
+            <strong>Key Similarity:</strong> Both systems use structured tables to predict celestial events by applying known astronomical cycles. The Maya integrated multiple calendar systems for cultural meaning, while modern ephemeris focuses on precise planetary positions for astrological interpretation.
+        </div>
+    </div>
+</body>
+</html>
